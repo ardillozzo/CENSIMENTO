@@ -1,0 +1,11 @@
+{
+  "name": "samgest-timavo",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@netlify/blobs": "^11.1.12"
+  },
+  "devDependencies": {
+    "@netlify/functions": "^6.2.0"
+  }
+}
