@@ -112,7 +112,7 @@ body.mmo .mm a{opacity:1;transform:none}
 body.locked .tb{visibility:hidden}
 </style>
 <div class="tb" id="tb"><div class="wrap"><nav id="tabs2" aria-label="Sezioni"></nav><div class="sx"><div><label for="qs">Cerca in SamGest</label><input id="qs" placeholder="Indirizzo, nominativo, telefono, foglio…" autocomplete="off"></div><span id="tba"></span></div></div></div>
-<div class="ln" id="ln"><div class="wrap"><b id="lnt">Oggi</b><span id="lna"></span></div></div>
+<div class="ln" id="ln"><div class="wrap"><b id="lnt">Dashboard</b><span id="lna"></span></div></div>
 
 <style>
 main.wrap{padding-block:clamp(36px,6vw,72px) 110px}
@@ -323,7 +323,7 @@ setInterval(()=>{if(!locked&&SESSION&&Date.now()-lastAct>IDLE)lock('Sessione blo
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!locked&&SESSION){if(Date.now()-lastAct>IDLE)lock('Sessione bloccata dopo 15 minuti di inattività.');else pull()}});
 
 /* ---------- UI di base ---------- */
-const TABS=[['oggi','Oggi'],['immobili','Immobili'],['proprietari','Proprietari'],['agenda','Agenda'],['mappa','Mappa'],['statistiche','Statistiche'],['archivio','Archivio']];
+const TABS=[['oggi','Dashboard'],['immobili','Immobili'],['proprietari','Proprietari'],['agenda','Agenda'],['mappa','Mappa'],['statistiche','Statistiche'],['archivio','Archivio']];
 let view='oggi',st={q:'',fase:'',zona:'',tipo:'',stato:'',pq:'',ag:'oggi',per:'mese',pin:null,uSort:'ref'};
 try{Object.assign(st,JSON.parse(localStorage.getItem('samgest2-ui')||'{}'),{pin:null})}catch(e){}
 let tt;function toast(m,undo){$('#tmsg').textContent=m;const t=$('#toast');t.querySelector('button')?.remove();if(undo){const b=document.createElement('button');b.textContent='Annulla';b.onclick=()=>{undo();t.classList.remove('on')};t.append(b)}t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),undo?7000:3200)}
