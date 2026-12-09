@@ -7,3 +7,5 @@ Gestionale per il censimento immobiliare di Forte dei Marmi, pubblicato su Netli
 - Nessuna password o dato dell'archivio è nel repository: stanno solo sul server.
 
 Mappe © OpenStreetMap contributors · Cartografia catastale © Agenzia delle Entrate (CC BY 4.0).
+
+Ogni modifica caricata sul ramo `main` viene pubblicata automaticamente da Netlify.
