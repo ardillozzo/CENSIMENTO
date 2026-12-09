@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#123828">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="robots" content="noindex,nofollow">
@@ -20,6 +20,7 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth;scroll-padding-top:80px}
+html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;text-size-adjust:100%}button,a,input,select,label{touch-action:manipulation}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.47 var(--sf);letter-spacing:-.022em;overflow-x:clip;-webkit-font-smoothing:antialiased}
 h1,h2,h3{font-family:var(--sf);font-weight:600;line-height:1.07;margin:0;letter-spacing:-.015em;text-wrap:balance}
 h1{font-size:clamp(36px,5.4vw,56px)}h2{font-size:clamp(22px,2.4vw,28px)}h3{font-size:19px;letter-spacing:-.01em}
@@ -775,6 +776,9 @@ const hb=$('#hb');hb.onclick=()=>{const o=document.body.classList.toggle('mmo');
 $('#mm').addEventListener('click',e=>{if(e.target.closest('a'))document.body.classList.remove('mmo')});
 const lnEl=$('#ln');addEventListener('scroll',()=>lnEl.classList.toggle('stuck',scrollY>60),{passive:true});
 addEventListener('hashchange',()=>{closeD();document.body.classList.remove('mmo');route();scrollTo({top:0,behavior:'instant'})});
+/* zoom della pagina bloccato sul telefono (la mappa mantiene il suo zoom con due dita) */
+for(const ev of ['gesturestart','gesturechange','gestureend'])document.addEventListener(ev,e=>{if(!e.target.closest?.('.lmap'))e.preventDefault()},{passive:false});
+document.addEventListener('touchmove',e=>{if(e.touches.length>1&&!e.target.closest('.lmap'))e.preventDefault()},{passive:false});
 reindex();route();boot();
 }
 </script>
