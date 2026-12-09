@@ -207,7 +207,7 @@ main.wrap{padding-block:clamp(36px,6vw,72px) 110px}
 <style>
 .ov{position:fixed;inset:0;background:light-dark(rgba(214,230,220,.55),rgba(0,0,0,.6));-webkit-backdrop-filter:blur(18px) saturate(140%);backdrop-filter:blur(18px) saturate(140%);z-index:50;visibility:hidden;opacity:0;transition:opacity .4s var(--ease),visibility .4s}
 .ov.on{visibility:visible;opacity:1}
-.drawer{position:fixed;left:50%;top:40px;bottom:40px;width:min(780px,calc(100% - 40px));background:var(--card);z-index:51;overflow-y:auto;border-radius:28px;box-shadow:0 30px 80px rgba(0,0,0,.25);visibility:hidden;opacity:0;transform:translateX(-50%) translateY(40px) scale(.97);transition:transform .5s var(--ease),opacity .35s var(--ease),visibility .5s;overscroll-behavior:contain}
+.drawer{position:fixed;left:50%;top:40px;bottom:40px;width:min(780px,calc(100% - 40px));background:var(--card);z-index:51;overflow-y:auto;border-radius:28px;box-shadow:0 30px 80px rgba(0,0,0,.25);visibility:hidden;opacity:0;transform:translateX(-50%) translateY(40px) scale(.97);transition:transform .5s var(--ease),opacity .35s var(--ease),visibility .5s;overscroll-behavior:contain;will-change:transform,opacity;contain:layout paint}
 .drawer.on{visibility:visible;opacity:1;transform:translateX(-50%)}
 @media(max-width:700px){.drawer{left:0;width:100%;top:max(24px,env(safe-area-inset-top));bottom:0;border-radius:20px 20px 0 0;transform:translateY(100%);opacity:1}.drawer.on{transform:none}}
 .dh{position:sticky;top:0;background:var(--glass);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);padding:18px clamp(20px,4vw,40px) 14px;display:flex;gap:10px;align-items:center;z-index:2}
@@ -581,7 +581,9 @@ D.archivio=()=>`${head('Archivio e sicurezza')}
 
 /* ---------- schede ---------- */
 let drawerFn=null;
-function drawer(title,fn){drawerFn=()=>{const r=fn();if(r==null){closeD();return}$('#dtitle').textContent=title();$('#dbody').innerHTML=r};$('#ov').classList.add('on');$('#drawer').classList.add('on');drawerFn();$('#drawer .x').focus()}
+function drawer(title,fn){drawerFn=()=>{const r=fn();if(r==null){closeD();return}$('#dtitle').textContent=title();$('#dbody').innerHTML=r};drawerFn();const d=$('#drawer');
+  /* il contenuto viene preparato prima: l'animazione parte al fotogramma successivo, senza lavoro in mezzo */
+  if(!d.classList.contains('on')){d.scrollTop=0;requestAnimationFrame(()=>requestAnimationFrame(()=>{$('#ov').classList.add('on');d.classList.add('on');d.querySelector('.x').focus({preventScroll:true})}))}}
 function closeD(){document.body.classList.remove('mmo');drawerFn=null;$('#drawer').classList.remove('on');$('#ov').classList.remove('on');$('#pal').classList.remove('on')}
 const dl=rows=>`<dl class="dl">${rows.filter(r=>r[1]).map(([k,v,raw])=>`<dt>${k}</dt><dd>${raw?v:esc(v)}</dd>`).join('')}</dl>`;
 const hist=L=>L.length?`<div class="tl">${L.sort((a,b)=>a.when<b.when?1:-1).map(c=>`<div class="ev" style="--c:${PH[OUT[c.outcome]?.[0]]||'#888'}"><b>${esc(c.outcome)}</b> <span class="small mute">· ${esc(fmt(c.when))}${c.by?' · '+esc(nameOf(c.by)):''}</span><div class="small">${esc(full(gP(c.p)))} · ${esc(ref(gU(c.u)))}</div>${c.due?`<div class="small">${c.done?'✓ Concluso':'Prossimo impegno'}: ${esc(fmt(c.due))}${c.where?' · '+esc(c.where):''}</div>`:''}${c.notes?`<div class="small">${esc(c.notes)}</div>`:''}<div class="small"><a href="#" data-a="editC" data-id="${esc(c.id)}">Modifica</a></div></div>`).join('')}</div>`:'<p class="mute">Nessuna chiamata registrata.</p>';
@@ -610,7 +612,9 @@ function field(n,l,t='text',v='',o={}){const id='f_'+n,req=o.req?' required':'',
   if(t==='chips')return `<div class="f"><label>${l}${o.req?' *':''}</label><div class="chips">${o.list.map(x=>`<label><input type="radio" name="${n}" value="${esc(x)}"${x===v?' checked':''}${req}><span>${esc(x)}</span></label>`).join('')}</div></div>`;
   return `<div class="${sp}"><label for="${id}">${l}${o.req?' *':''}</label><input id="${id}" name="${n}" type="${t}" value="${esc(v)}"${req}${o.ph?` placeholder="${esc(o.ph)}"`:''}${o.inp?` inputmode="${o.inp}"`:''}></div>`}
 function form(title,body,onsave,after){let warned='';drawer(()=>title,()=>`<form id="frm" novalidate><div class="form">${body}</div><div class="err" id="ferr"></div><div class="formacts"><button type="button" class="btn" data-a="close">Annulla</button><button class="btn pri" type="submit">Salva</button></div></form>`);drawerFn=null;
-  const f=$('#frm');after&&after(f);setTimeout(()=>f.querySelector('input,select')?.focus(),60);
+  const f=$('#frm');after&&after(f);
+  /* il cursore va nel primo campo solo a fine animazione (e non sul telefono, dove aprirebbe la tastiera a metà) */
+  if(!matchMedia('(pointer:coarse)').matches)setTimeout(()=>f.isConnected&&f.querySelector('input,select')?.focus({preventScroll:true}),560);
   f.onsubmit=e=>{e.preventDefault();const d=Object.fromEntries(new FormData(f));for(const el of f.querySelectorAll('[required]'))if(!d[el.name]){$('#ferr').textContent='Compila i campi obbligatori.';return}
     try{const w=onsave(d,warned);if(w&&w.warn){if(warned!==JSON.stringify(d)){warned=JSON.stringify(d);$('#ferr').textContent=w.warn;f.querySelector('[type=submit]').textContent='Salva comunque';return}}}catch(err){$('#ferr').textContent=err.message}}}
 function editUnit(old={},then){const ph=old.id?phaseOf(old):'';
